@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống Thư viện HaUI - Xác thực</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md border border-slate-200">
+        <h2 id="formTitle" class="text-2xl font-bold text-center text-slate-800 mb-6">ĐĂNG NHẬP HỆ THỐNG</h2>
+        
+        <div id="alertBox" class="hidden mb-4 p-3 bg-red-100 text-red-700 text-sm rounded border border-red-200 text-center"></div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">Tài khoản</label>
+                <input type="text" id="username" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nhập tên tài khoản...">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">Mật khẩu</label>
+                <input type="password" id="password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+            </div>
+            
+            <button onclick="handleAuth()" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition">Đăng Nhập</button>
+        </div>
+
+        <p class="text-sm text-center text-slate-500 mt-6">
+            <span id="switchText">Chưa có tài khoản?</span>
+            <button onclick="toggleMode()" id="switchBtn" class="text-blue-600 hover:underline font-medium ml-1">Đăng ký ngay</button>
+        </p>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+
+        function toggleMode() {
+            isLoginMode = !isLoginMode;
+            const title = document.getElementById('formTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const switchText = document.getElementById('switchText');
+            const switchBtn = document.getElementById('switchBtn');
+            document.getElementById('alertBox').classList.add('hidden');
+
+            if (isLoginMode) {
+                title.innerText = "ĐĂNG NHẬP HỆ THỐNG";
+                submitBtn.innerText = "Đăng Nhập";
+                switchText.innerText = "Chưa có tài khoản?";
+                switchBtn.innerText = "Đăng ký ngay";
+            } else {
+                title.innerText = "Đăng Ký TÀI KHOẢN";
+                submitBtn.innerText = "Đăng Ký";
+                switchText.innerText = "Đã có tài khoản rồi?";
+                switchBtn.innerText = "Đăng nhập";
+            }
+        }
+
+        async function handleAuth() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const alertBox = document.getElementById('alertBox');
+
+            if (!username || !password) {
+                alertBox.innerText = "Vui lòng nhập đầy đủ thông tin!";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            const path = isLoginMode ? '/api/auth/login' : '/api/auth/register';
+
+            try {
+                const response = await fetch(path, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alertBox.innerText = data.message || "Có lỗi xảy ra!";
+                    alertBox.classList.remove('hidden');
+                } else {
+                    if (isLoginMode) {
+                        // SỬA Ở ĐÂY: Lấy trực tiếp data từ API vì Backend trả về object phẳng
+                        const userSessionData = {
+                            username: data.username,
+                            role: data.role ? data.role.toUpperCase() : 'USER'
+                        };
+
+                        // Lưu vào sessionStorage
+                        sessionStorage.setItem('user', JSON.stringify(userSessionData));
+                        
+                        // Chuyển hướng
+                        window.location.href = 'sach.html';
+                    } else {
+                        alert("Đăng ký thành công! Vui lòng đăng nhập.");
+                        toggleMode();
+                    }
+                }
+            } catch (error) {
+                alertBox.innerText = "Không thể kết nối đến Server!";
+                alertBox.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

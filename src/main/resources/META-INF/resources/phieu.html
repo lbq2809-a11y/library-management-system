@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thư viện HaUI - Nhật ký mượn trả</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <nav class="bg-blue-700 text-white shadow-md px-6 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold tracking-wide">NHẬT KÝ MƯỢN TRẢ SÁCH</h1>
+        <div class="space-x-4">
+            <a href="sach.html" class="hover:underline text-sm font-semibold">Quay lại Kho Sách</a>
+            <button onclick="taiDanhSachPhieu()" class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-md text-sm font-semibold transition">F5 Tải lại bản tin</button>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold text-sm">
+                        <th class="p-4">Mã Phiếu</th>
+                        <th class="p-4">Độc Giả</th>
+                        <th class="p-4">Tên Sách Mượn</th>
+                        <th class="p-4">Ngày Mượn</th>
+                        <th class="p-4">Hạn Trả</th>
+                        <th class="p-4">Ngày Trả Thực Tế</th>
+                        <th class="p-4">Tiền Phạt Tre</th>
+                        <th class="p-4">Trạng Thái</th>
+                        <th class="p-4 text-right">Điều Hướng</th>
+                    </tr>
+                </thead>
+                <tbody id="phieuTableBody" class="divide-y divide-slate-100 text-slate-700 text-sm">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) window.location.href = 'index.html';
+
+        async function taiDanhSachPhieu() {
+            // Sử dụng endpoint async của Quarkus để lấy dữ liệu bất đồng bộ nhanh, tối ưu
+            const res = await fetch('/api/muon-sach/admin/async');
+            const phieus = await res.json();
+            
+            let html = '';
+            phieus.forEach(p => {
+                // Định dạng tiền tệ VND
+                const formatVND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p.tienPhat);
+                
+                html += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-4 text-slate-500 font-semibold">#${p.id}</td>
+                        <td class="p-4 font-medium">${p.user.username}</td>
+                        <td class="p-4 text-blue-900 font-medium">${p.sach.tenSach}</td>
+                        <td class="p-4">${p.ngayMuon}</td>
+                        <td class="p-4 text-amber-700">${p.ngayHenTra}</td>
+                        <td class="p-4 text-slate-500">${p.ngayTraThucTe || 'Chưa trả'}</td>
+                        <td class="p-4 ${p.tienPhat > 0 ? 'text-red-600 font-bold bg-red-50' : 'text-slate-400'}">${formatVND}</td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${p.trangThai === 'DA_TRA' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">
+                                ${p.trangThai === 'DA_TRA' ? 'Đã trả' : 'Đang mượn'}
+                            </span>
+                        </td>
+                        <td class="p-4 text-right space-x-1">
+                            ${p.trangThai === 'DANG_MUON' ? `
+                                <button onclick="giaHanPhieu(${p.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded text-xs transition">Gia Hạn</button>
+                                <button onclick="traSachPhieu(${p.id})" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs transition">Trả Sách</button>
+                            ` : `<span class="text-xs text-slate-400 italic">Hoàn tất tác vụ</span>`}
+                        </td>
+                    </tr>
+                `;
+            });
+            document.getElementById('phieuTableBody').innerHTML = html;
+        }
+
+        async function traSachPhieu(id) {
+            if(!confirm('Xác nhận độc giả đã mang sách đến trả tại quầy?')) return;
+            const res = await fetch(`/api/muon-sach/tra/${id}`, { method: 'PUT' });
+            if(res.ok) {
+                alert('Đã xử lý nhập kho trả sách và tất toán phiếu mượn!');
+                taiDanhSachPhieu();
+            }
+        }
+
+        async function giaHanPhieu(id) {
+            if(!confirm('Gia hạn thêm 7 ngày mượn cho phiếu này?')) return;
+            const res = await fetch(`/api/muon-sach/gia-han/${id}`, { method: 'PUT' });
+            if(res.ok) {
+                alert('Gia hạn thời gian giữ sách thành công!');
+                taiDanhSachPhieu();
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Không thể gia hạn!');
+            }
+        }
+
+        window.onload = taiDanhSachPhieu;
+    </script>
+</body>
+</html>

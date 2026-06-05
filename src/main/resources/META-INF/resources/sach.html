@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ Thống Thư Viện HaUI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 font-sans">
+ 
+    <nav class="bg-blue-600 text-white shadow-lg px-6 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold tracking-wide">HỆ THỐNG THƯ VIỆN HaUI</h1>
+        <div class="flex items-center space-x-4">
+            <span id="userInfo" class="font-medium bg-blue-700 px-3 py-1.5 rounded-lg text-sm">Tài khoản: Đang tải...</span>
+            <button onclick="dangXuat()" class="bg-red-500 hover:bg-red-600 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition shadow">
+                Đăng xuất
+            </button>
+        </div>
+    </nav>
+ 
+    <div class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="container mx-auto px-6 flex space-x-6">
+            <button id="tabSachBtn" onclick="doiTab('sach')" class="py-4 font-semibold text-blue-600 border-b-2 border-blue-600 text-sm focus:outline-none">
+                📚 Kho Sách Thư Viện
+            </button>
+            <button id="tabMuonTraBtn" onclick="doiTab('muontra')" class="menu-admin hidden py-4 font-semibold text-slate-500 hover:text-blue-600 text-sm focus:outline-none">
+                🔄 Quản Lý Mượn/Trả (Admin)
+            </button>
+            <button id="tabUserBtn" onclick="doiTab('user')" class="menu-admin hidden py-4 font-semibold text-slate-500 hover:text-blue-600 text-sm focus:outline-none">
+                👥 Quản Lý Độc Giả
+            </button>
+            <button id="tabLichSuUserBtn" onclick="doiTab('lichsuuser')" class="menu-user hidden py-4 font-semibold text-slate-500 hover:text-blue-600 text-sm focus:outline-none">
+                📖 Lịch Sử Mượn Của Tôi
+            </button>
+        </div>
+    </div>
+ 
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        
+        <div id="tabSach" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div id="adminFormSection" class="hidden lg:col-span-1">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 sticky top-6">
+                    <h2 id="formTitle" class="text-lg font-bold text-slate-800 mb-4 flex items-center border-b pb-2">
+                        <span class="w-2 h-5 bg-blue-600 rounded mr-2"></span> THÊM SÁCH MỚI
+                    </h2>
+                    <input type="hidden" id="sachIdHienTai" value="">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tên Sách</label>
+                            <input type="text" id="tenSach" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tác Giả</label>
+                            <input type="text" id="tacGia" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Thể Loại</label>
+                            <input type="text" id="theLoai" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Số Lượng</label>
+                            <input type="number" id="soLuong" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500" value="1">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Link Ảnh Bìa</label>
+                            <input type="text" id="anhBia" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500" placeholder="Chèn link ảnh http://...">
+                        </div>
+                        <div class="flex flex-col space-y-2 pt-2">
+                            <button id="btnSubmitForm" onclick="xuLyFormSach()" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 rounded-lg text-sm shadow transition">Thêm Vào Thư Viện</button>
+                            <button id="btnHuySua" onclick="chuyenVeCheDoThem()" class="w-full bg-slate-400 hover:bg-slate-500 text-white font-medium py-2 rounded-lg text-sm shadow hidden">Hủy Sửa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             
+            <div id="bookListSection" class="col-span-1 lg:col-span-3">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b pb-4 gap-4">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center">
+                            <span class="w-2 h-5 bg-blue-600 rounded mr-2"></span> DANH SÁCH ĐẦU SÁCH
+                        </h2>
+                        <div class="w-full sm:w-72">
+                            <input type="text" id="oTimKiemSach" oninput="taiDanhSachSach()" placeholder="Tìm kiếm sách hoặc thể loại..." class="w-full px-3 py-1.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div id="gridDanhSachSach" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                </div>
+            </div>
+        </div>
+ 
+        <div id="tabMuonTra" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center border-b pb-2">
+                    <span class="w-2 h-5 bg-amber-500 rounded mr-2"></span> TẠO PHIẾU MƯỢN SÁCH NHANH (TẠI QUẦY)
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tên Tài Khoản Độc Giả</label>
+                        <input type="text" id="muonUsername" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-amber-500" placeholder="Nhập username">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">ID Sách Mượn</label>
+                        <input type="number" id="muonSachId" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-amber-500" placeholder="Nhập ID sách">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ngày Hẹn Trả</label>
+                        <input type="date" id="muonNgayHenTra" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <button onclick="taoPhieuMuon()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-medium py-2 rounded-lg text-sm shadow transition">Xác Nhận Cho Mượn</button>
+                </div>
+            </div>
+
+            <div id="khuVucThongKe" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 admin-only">
+                 <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                     <div>
+                       <p class="text-sm font-medium text-slate-500 uppercase">Tổng số sách trong kho</p>
+                       <h3 id="txtTongSach" class="text-3xl font-bold text-slate-800 mt-1">0</h3>
+                     </div>
+                     <div class="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                     </div>
+                 </div>
+
+                 <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                     <div>
+                         <p class="text-sm font-medium text-slate-500 uppercase">Sách đang được mượn</p>
+                         <h3 id="txtDangMuon" class="text-3xl font-bold text-amber-600 mt-1">0</h3>
+                     </div>
+                     <div class="p-3 bg-amber-50 text-amber-600 rounded-lg">
+                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 002-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                     </div>
+                 </div>
+
+                 <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                     <div>
+                         <p class="text-sm font-medium text-slate-500 uppercase">Tổng tiền phạt phát sinh</p>
+                         <h3 id="txtTienPhat" class="text-3xl font-bold text-red-600 mt-1">0đ</h3>
+                     </div>
+                     <div class="p-3 bg-red-50 text-red-600 rounded-lg">
+                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                     </div>
+                </div>
+            </div>
+                    
+            <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 overflow-x-auto">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center border-b pb-2">
+                    <span class="w-2 h-5 bg-blue-600 rounded mr-2"></span> LỊCH SỬ MƯỢN TRẢ TOÀN HỆ THỐNG
+                </h2>
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-semibold">
+                            <th class="p-3 border">ID</th>
+                            <th class="p-3 border">Độc giả</th>
+                            <th class="p-3 border">Sách</th>
+                            <th class="p-3 border">Ngày Mượn</th>
+                            <th class="p-3 border">Hẹn Trả</th>
+                            <th class="p-3 border text-center">Trạng Thái</th>
+                            <th class="p-3 border text-center">Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableMuonTraBody"></tbody>
+                </table>
+            </div>
+        </div>
+ 
+        <div id="tabUser" class="tab-content bg-white p-6 rounded-xl shadow-md border border-slate-200 overflow-x-auto">
+            <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center border-b pb-2">
+                <span class="w-2 h-5 bg-purple-600 rounded mr-2"></span> DANH SÁCH ĐỘC GIẢ ĐÃ ĐĂNG KÝ
+            </h2>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-semibold">
+                        <th class="p-3 border">ID</th>
+                        <th class="p-3 border">Tên Tài Khoản</th>
+                        <th class="p-3 border">Quyền Hạn</th>
+                        <th class="p-3 border text-center">Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody id="tableUserBody"></tbody>
+            </table>
+        </div>
+ 
+        <div id="tabLichSuUser" class="tab-content bg-white p-6 rounded-xl shadow-md border border-slate-200 overflow-x-auto">
+            <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center border-b pb-2">
+                <span class="w-2 h-5 bg-indigo-600 rounded mr-2"></span> THEO DÕI YÊU CẦU MƯỢN SÁCH CỦA BẠN
+            </h2>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-semibold">
+                        <th class="p-3 border">Tên Sách</th>
+                        <th class="p-3 border">Ngày Gửi Yêu Cầu</th>
+                        <th class="p-3 border">Hạn Hẹn Trả (Nếu được duyệt)</th>
+                        <th class="p-3 border">Trạng Thái Phê Duyệt</th>
+                    </tr>
+                </thead>
+                <tbody id="tableLichSuUserBody"></tbody>
+            </table>
+        </div>
+    </div>
+ 
+    <div id="modalChiTietSach" class="fixed inset-0 bg-slate-900 bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="bg-blue-600 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-base uppercase tracking-wide">🔍 Thông tin chi tiết sách</h3>
+                <button onclick="document.getElementById('modalChiTietSach').style.display = 'none'" class="text-white hover:text-slate-200 text-xl font-bold focus:outline-none">&times;</button>
+            </div>
+            <div class="p-6 flex flex-col sm:flex-row gap-6">
+                <div class="w-full sm:w-1/3 h-48 bg-slate-50 border rounded-lg overflow-hidden flex items-center justify-center p-2">
+                    <img id="ctAnhBia" src="" alt="" class="max-w-full max-h-full object-contain rounded">
+                </div>
+                <div class="w-full sm:w-2/3 space-y-3">
+                    <div>
+                        <span id="ctIdSach" class="text-xs font-bold text-slate-400">ID: ...</span>
+                        <h2 id="ctTenSach" class="text-xl font-bold text-slate-800 leading-tight">...</h2>
+                    </div>
+                    <div class="text-sm text-slate-600 space-y-1.5 border-t border-b py-2 border-dashed">
+                        <p>✍️ Tác giả: <span id="ctTacGia" class="font-semibold text-slate-800">...</span></p>
+                        <p>🏷️ Thể loại: <span id="ctTheLoai" class="font-semibold text-slate-800">...</span></p>
+                        <p>📦 Trạng thái kho: <span id="ctSoLuong" class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-600 border border-blue-100">...</span></p>
+                    </div>
+                    <p class="text-xs text-slate-400 italic">* Quy định: Độc giả đăng ký và trả lại sách trong vòng 14 ngày kể từ khi được duyệt.</p>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex justify-end space-x-3 border-t">
+                <button onclick="document.getElementById('modalChiTietSach').style.display = 'none'" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium px-4 py-2 rounded-lg text-sm transition">
+                    Đóng lại
+                </button>
+                <button id="btnXacNhanMuonModal" onclick="" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg text-sm shadow transition">
+                    Đăng Ký Mượn Sách
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalHoaDon" class="fixed inset-0 bg-slate-900 bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div id="vungInHoaDon" class="bg-white p-4 border-2 border-dashed border-slate-300 rounded-lg">
+                <div class="text-center border-b pb-3 border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-800 tracking-wide uppercase">THƯ VIỆN ĐẠI HỌC HaUI</h3>
+                    <p class="text-xs text-slate-500">Hóa Đơn Mượn Sách Hệ Thống</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Ngày in: <span id="hdNgayIn">...</span></p>
+                </div>
+                
+                <div class="py-4 space-y-2 text-sm text-slate-700">
+                    <div class="flex justify-between"><span class="text-slate-400">Mã phiếu mượn:</span> <span id="hdMaPhieu" class="font-bold text-slate-800">#...</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Độc giả mượn:</span> <span id="hdDocGia" class="font-semibold text-slate-800">...</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Tên sách:</span> <span id="hdTenSach" class="font-semibold text-slate-800 text-right max-w-[200px] truncate">...</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">ID Sách:</span> <span id="hdIdSach">...</span></div>
+                    <div class="flex justify-between border-t pt-2 border-slate-100"><span class="text-slate-400">Ngày mượn:</span> <span id="hdNgayMuon" class="text-slate-800">...</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Hạn hẹn trả:</span> <span id="hdHenTra" class="text-red-600 font-bold">...</span></div>
+                </div>
+
+                <div class="text-center border-t pt-3 border-slate-200 text-xs text-slate-400 italic">
+                    Vui lòng bảo quản sách cẩn thận và trả sách đúng hạn!<br>Xin cảm ơn!
+                </div>
+            </div>
+            
+            <div class="flex space-x-3 mt-4">
+                <button onclick="document.getElementById('modalHoaDon').style.display = 'none'" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2 rounded-lg text-sm transition">
+                    Đóng Lại
+                </button>
+                <button onclick="inHoaDonNhanh()" class="w-1/2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm shadow transition flex items-center justify-center gap-1">
+                    🖨️ In Hóa Đơn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user'));
+        let danhSachSachCucBo = [];
+        let quyenNguoiDung = 'USER';
+ 
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!user) { window.location.href = 'index.html'; return; }
+            let tenNguoiDung = user.username || 'Khách';
+            quyenNguoiDung = user.role || 'USER';
+            if (tenNguoiDung.toLowerCase() === 'admin') { quyenNguoiDung = 'ADMIN'; }
+            document.getElementById('userInfo').innerText = `Tài khoản: ${tenNguoiDung} (${quyenNguoiDung})`;
+            capNhatGiaoDienMenuTheoQuyen();
+            doiTab('sach'); 
+        });
+ 
+        function capNhatGiaoDienMenuTheoQuyen() {
+            if (quyenNguoiDung === 'ADMIN') {
+                document.getElementById('adminFormSection').style.display = 'block';
+                document.getElementById('bookListSection').className = "col-span-1 lg:col-span-2";
+                document.querySelectorAll('.menu-admin').forEach(el => el.style.display = 'block');
+                document.getElementById('tabLichSuUserBtn').style.display = 'none'; 
+            } else {
+                document.getElementById('adminFormSection').style.display = 'none';
+                document.getElementById('bookListSection').className = "col-span-1 lg:col-span-3";
+                document.querySelectorAll('.menu-admin').forEach(el => el.style.display = 'none');
+                document.getElementById('tabLichSuUserBtn').style.display = 'block'; 
+            }
+        }
+ 
+        function doiTab(tabName) {
+            if (quyenNguoiDung !== 'ADMIN' && (tabName === 'muontra' || tabName === 'user')) { tabName = 'sach'; }
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+             
+            if (tabName === 'sach') { document.getElementById('tabSach').style.display = 'grid'; } 
+            else if (tabName === 'muontra') { document.getElementById('tabMuonTra').style.display = 'flex'; document.getElementById('tabMuonTra').style.flexDirection = 'column'; } 
+            else if (tabName === 'user') { document.getElementById('tabUser').style.display = 'block'; } 
+            else if (tabName === 'lichsuuser') { document.getElementById('tabLichSuUser').style.display = 'block'; }
+             
+            document.getElementById('tabSachBtn').className = "py-4 font-semibold text-slate-500 hover:text-blue-600 text-sm focus:outline-none";
+            document.getElementById('tabMuonTraBtn').className = "py-4 font-semibold text-slate-500 hover:text-blue-600 text-sm focus:outline-none";
+            document.getElementById('tabUserBtn').className = "py-4 font-semibold text-slate-500 hover:text-blue-600 text-sm focus:outline-none";
+            document.getElementById('tabLichSuUserBtn').className = "py-4 font-semibold text-slate-500 hover:text-blue-600 text-sm focus:outline-none";
+             
+            let idNutBam = 'tabSachBtn';
+            if (tabName === 'muontra') idNutBam = 'tabMuonTraBtn';
+            if (tabName === 'user') idNutBam = 'tabUserBtn';
+            if (tabName === 'lichsuuser') idNutBam = 'tabLichSuUserBtn';
+            document.getElementById(idNutBam).className = "py-4 font-semibold text-blue-600 border-b-2 border-blue-600 text-sm focus:outline-none";
+ 
+            capNhatGiaoDienMenuTheoQuyen();
+            if (tabName === 'sach') taiDanhSachSach();
+            if (tabName === 'muontra') taiLichSuMuonTra();
+            if (tabName === 'user') taiDanhSachDocGia();
+            if (tabName === 'lichsuuser') taiLichSuCuaRiengUser();
+        }
+ 
+        // ================= PHÂN HỆ SÁCH =================
+        async function taiDanhSachSach() {
+            try {
+                const searchVal = document.getElementById('oTimKiemSach').value.trim();
+                const response = await fetch(`/api/sach?search=${encodeURIComponent(searchVal)}`);
+                danhSachSachCucBo = await response.json();
+                const grid = document.getElementById('gridDanhSachSach');
+                grid.innerHTML = '';
+ 
+                if (danhSachSachCucBo.length === 0) {
+                    grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8">Không tìm thấy sách nào.</p>`;
+                    return;
+                }
+ 
+                const anhMacDinh = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' fill='%233b82f6'><path d='M80,20H30C24.5,20,20,24.5,20,30v60c0,5.5,4.5,10,10,10h50c2.2,0,4-1.8,4-4V24C84,21.8,82.2,20,80,20z M30,24h50v60H30 c-3.3,0-6-2.7-6-6V30C24,26.7,26.7,24,30,24z'/><path d='M40,35h30v4H40V35z'/><path d='M40,45h30v4H40V45z'/><path d='M40,55h20v4H40V55z'/></svg>";
+ 
+                danhSachSachCucBo.forEach(sach => {
+                    let linkAnhThucTe = sach.anhBia || sach.hinhAnh;
+                    const linkAnh = (linkAnhThucTe && linkAnhThucTe.trim() !== "") ? linkAnhThucTe : anhMacDinh;
+                     
+                    let thuocTinhTheSach = '';
+                    let khoiHanhDong = '';
+ 
+                    if (quyenNguoiDung === 'ADMIN') {
+                        thuocTinhTheSach = `class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"`;
+                        khoiHanhDong = `
+                            <div class="flex space-x-1">
+                                <button onclick="kichHoatCheDoSua(${sach.id})" class="text-xs bg-amber-50 text-amber-600 hover:bg-amber-500 hover:text-white px-2 py-1 rounded border border-amber-200 transition font-medium">Sửa</button>
+                                <button onclick="xoaSach(${sach.id})" class="text-xs bg-red-50 text-red-600 hover:bg-red-600 hover:text-white px-2 py-1 rounded border border-red-200 transition font-medium">Xóa</button>
+                            </div>`;
+                    } else {
+                        // SỬA ĐỔI: Khi USER bấm vào thẻ sách, hàm xemChiTietSach() sẽ được kích hoạt để bật modal thông tin lên
+                        thuocTinhTheSach = `onclick="xemChiTietSach(${sach.id})" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-blue-400 cursor-pointer transition flex flex-col justify-between group"`;
+                        khoiHanhDong = `<span class="text-xs bg-blue-600 group-hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg shadow font-medium transition">Xem & Mượn</span>`;
+                    }
+ 
+                    grid.innerHTML += `
+                        <div ${thuocTinhTheSach}>
+                            <div class="p-4">
+                                <div class="w-full h-48 bg-white rounded-lg overflow-hidden mb-4 border border-slate-100 shadow-inner flex items-center justify-center p-2">
+                                    <img src="${linkAnh}" alt="" class="max-w-full max-h-full object-contain block mx-auto rounded" onerror="this.onerror=null; this.src='${anhMacDinh}';">
+                                </div>
+                                <span class="text-xs font-bold text-slate-400">ID Sách: ${sach.id}</span>
+                                <h3 class="font-bold text-slate-800 text-base line-clamp-2 mt-0.5 mb-1 group-hover:text-blue-600 transition">${sach.tenSach}</h3>
+                                <p class="text-xs text-slate-500 mb-2">Tác giả: <span class="font-medium text-slate-700">${sach.tacGia}</span></p>
+                                <div class="space-y-1 text-xs border-t pt-2 border-dashed border-slate-200">
+                                    <p class="text-slate-500">Thể loại: <span class="text-slate-700 font-medium">${sach.theLoai || 'Chưa rõ'}</span></p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-4 pt-2 bg-slate-50 border-t border-slate-100 flex justify-between items-center gap-2">
+                                <span class="text-xs bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full font-semibold border border-blue-100 whitespace-nowrap">Còn: ${sach.soLuong} cuốn</span>
+                                ${khoiHanhDong}
+                            </div>
+                        </div>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        // HÀM MỚI BỔ SUNG: Bật modal thông tin sách chi tiết cho User
+        function xemChiTietSach(id) {
+            const sach = danhSachSachCucBo.find(x => x.id === id);
+            if (!sach) return;
+
+            const anhMacDinh = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' fill='%233b82f6'><path d='M80,20H30C24.5,20,20,24.5,20,30v60c0,5.5,4.5,10,10,10h50c2.2,0,4-1.8,4-4V24C84,21.8,82.2,20,80,20z M30,24h50v60H30 c-3.3,0-6-2.7-6-6V30C24,26.7,26.7,24,30,24z'/><path d='M40,35h30v4H40V35z'/><path d='M40,45h30v4H40V45z'/><path d='M40,55h20v4H40V55z'/></svg>";
+            let linkAnhThucTe = sach.anhBia || sach.hinhAnh;
+
+            // Đổ dữ liệu vào Modal
+            document.getElementById('ctAnhBia').src = (linkAnhThucTe && linkAnhThucTe.trim() !== "") ? linkAnhThucTe : anhMacDinh;
+            document.getElementById('ctIdSach').innerText = `ID Sách: ${sach.id}`;
+            document.getElementById('ctTenSach').innerText = sach.tenSach;
+            document.getElementById('ctTacGia').innerText = sach.tacGia;
+            document.getElementById('ctTheLoai').innerText = sach.theLoai || 'Chưa rõ';
+            document.getElementById('ctSoLuong').innerText = `Còn ${sach.soLuong} cuốn`;
+
+            // Gắn sự kiện mượn sách vào nút của Modal
+            document.getElementById('btnXacNhanMuonModal').setAttribute('onclick', `userDangKyMuonTuModal(${sach.id})`);
+
+            // Hiển thị modal lên màn hình
+            document.getElementById('modalChiTietSach').style.display = 'flex';
+        }
+
+        // Hàm xử lý gửi yêu cầu mượn từ Modal chi tiết
+        async function userDangKyMuonTuModal(sachId) {
+            // Đóng modal chi tiết trước khi hiện thông báo mượn
+            document.getElementById('modalChiTietSach').style.display = 'none';
+            // Gọi lại hàm đăng ký mượn gốc
+            await userDangKyMuon(sachId);
+        }
+ 
+        function xuLyFormSach() { const id = document.getElementById('sachIdHienTai').value; id ? thucHienCapNhatSach(id) : themSachMoi(); }
+         
+        async function themSachMoi() {
+            const tenSach = document.getElementById('tenSach').value.trim(); 
+            const tacGia = document.getElementById('tacGia').value.trim();
+            const theLoai = document.getElementById('theLoai').value.trim(); 
+            const soLuong = parseInt(document.getElementById('soLuong').value);
+            const anhBia = document.getElementById('anhBia').value.trim();
+ 
+            if (!tenSach || !tacGia || !theLoai || isNaN(soLuong)) { alert("Vui lòng điền đủ thông tin!"); return; }
+             
+            const duLieuMoi = {
+                tenSach: tenSach,
+                tacGia: tacGia,
+                theLoai: theLoai,
+                soLuong: soLuong,
+                anhBia: anhBia !== "" ? anhBia : null
+            };
+ 
+            try {
+                const response = await fetch('/api/sach/admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(duLieuMoi)
+                });
+                if (response.ok) { alert("Thêm sách thành công!"); chuyenVeCheDoThem(); taiDanhSachSach(); }
+            } catch (e) { alert("Lỗi hệ thống!"); }
+        }
+ 
+        function kichHoatCheDoSua(id) {
+            const s = danhSachSachCucBo.find(x => x.id === id); if (!s) return;
+            document.getElementById('sachIdHienTai').value = s.id;
+            document.getElementById('tenSach').value = s.tenSach;
+            document.getElementById('tacGia').value = s.tacGia; 
+            document.getElementById('theLoai').value = s.theLoai;
+            document.getElementById('soLuong').value = s.soLuong; 
+            document.getElementById('anhBia').value = s.anhBia || s.hinhAnh || '';
+            document.getElementById('formTitle').innerHTML = `<span class="w-2 h-5 bg-amber-500 rounded mr-2"></span> ĐANG CẬP NHẬT SÁCH`;
+            document.getElementById('btnSubmitForm').innerText = "Cập Nhật Sách";
+            document.getElementById('btnSubmitForm').className = "w-full bg-amber-500 hover:bg-amber-600 text-white font-medium py-2 rounded-lg text-sm transition";
+            document.getElementById('btnHuySua').classList.remove('hidden');
+        }
+ 
+        function chuyenVeCheDoThem() {
+            document.getElementById('sachIdHienTai').value = '';
+            document.getElementById('tenSach').value = '';
+            document.getElementById('tacGia').value = '';
+            document.getElementById('theLoai').value = ''; 
+            document.getElementById('soLuong').value = '1'; 
+            document.getElementById('anhBia').value = '';
+            document.getElementById('formTitle').innerHTML = `<span class="w-2 h-5 bg-blue-600 rounded mr-2"></span> THÊM SÁCH MỚI`;
+            document.getElementById('btnSubmitForm').innerText = "Thêm Vào Thư Viện";
+            document.getElementById('btnSubmitForm').className = "w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 rounded-lg text-sm transition";
+            document.getElementById('btnHuySua').classList.add('hidden');
+        }
+ 
+        async function thucHienCapNhatSach(id) {
+            const tenSach = document.getElementById('tenSach').value.trim(); 
+            const tacGia = document.getElementById('tacGia').value.trim();
+            const theLoai = document.getElementById('theLoai').value.trim(); 
+            const soLuong = parseInt(document.getElementById('soLuong').value);
+            const anhBia = document.getElementById('anhBia').value.trim();
+ 
+            if (!tenSach || !tacGia || !theLoai || isNaN(soLuong)) { alert("Vui lòng điền đủ thông tin!"); return; }
+ 
+            const duLieuCapNhat = {
+                id: parseInt(id),
+                tenSach: tenSach,
+                tacGia: tacGia,
+                theLoai: theLoai,
+                soLuong: soLuong,
+                anhBia: anhBia !== "" ? anhBia : null
+            };
+ 
+            try {
+                const response = await fetch(`/api/sach/admin/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(duLieuCapNhat)
+                });
+                if (response.ok) { alert("Cập nhật sách thành công!"); chuyenVeCheDoThem(); await taiDanhSachSach(); } 
+                else { const txtLoi = await response.text(); alert("Lỗi cập nhật: " + txtLoi); }
+            } catch (e) { alert("Lỗi kết nối hệ thống: " + e.message); }
+        }
+ 
+        async function xoaSach(id) {
+            if (!confirm("Xóa cuốn sách này?")) return;
+            try { const response = await fetch(`/api/sach/admin/${id}`, { method: 'DELETE' }); if (response.ok) { alert("Xóa thành công!"); taiDanhSachSach(); } }
+            catch (e) { alert("Lỗi!"); }
+        }
+ 
+        // ================= SINH VIÊN: ĐĂNG KÝ MƯỢN SÁCH =================
+        async function userDangKyMuon(sachId) {
+            if (!confirm("Bạn muốn gửi yêu cầu đăng ký mượn cuốn sách này chứ?")) return;
+            const homNay = new Date(); homNay.setDate(homNay.getDate() + 14);
+            const chuoiNgayHenTra = homNay.toISOString().split('T')[0];
+ 
+            try {
+                const response = await fetch('/api/muontra', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user.username, sachId: sachId, ngayHenTra: chuoiNgayHenTra })
+                });
+                if (response.ok) { alert("Đăng ký mượn thành công! Trạng thái: Chờ Admin phê duyệt."); taiDanhSachSach(); } 
+                else { alert("Không thể đăng ký mượn (Có thể sách đã hết kho)!"); }
+            } catch (e) { alert("Lỗi kết nối!"); }
+        }
+ 
+        // ================= USER: XEM LỊCH SỬ MƯỢN RIÊNG MÌNH =================
+        async function taiLichSuCuaRiengUser() {
+            try {
+                const response = await fetch('/api/muontra'); 
+                const tatCaPhieu = await response.json();
+                const tbody = document.getElementById('tableLichSuUserBody'); 
+                tbody.innerHTML = '';
+                const phieuCuaToi = tatCaPhieu.filter(p => p.username === user.username);
+ 
+                if (phieuCuaToi.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">Bạn chưa có yêu cầu mượn sách nào.</td></tr>`; return;
+                }
+                 
+                phieuCuaToi.forEach(phieu => {
+                    let statusClass = 'bg-slate-100 text-slate-600'; let statusText = 'Đã Trả Sách';
+                    const trangThaiHienTai = (phieu.trangThai || '').toUpperCase().trim();
+ 
+                    if (trangThaiHienTai === 'CHO_DUYET' || trangThaiHienTai === 'CHODUYET') { statusClass = 'bg-blue-100 text-blue-800'; statusText = '⏳ Đang Chờ Duyệt...'; } 
+                    else if (trangThaiHienTai === 'DANG_MUON' || trangThaiHienTai === 'DANGMUON') { statusClass = 'bg-amber-100 text-amber-800'; statusText = '📖 Đang Mượn'; } 
+                    else if (trangThaiHienTai === 'TU_CHOI' || trangThaiHienTai === 'TUCHOI') { statusClass = 'bg-red-100 text-red-800'; statusText = '❌ Bị Từ Chối'; }
+ 
+                    tbody.innerHTML += `
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-3 border font-medium text-slate-800">${phieu.tenSach}</td>
+                            <td class="p-3 border text-slate-600">${phieu.ngayMuon}</td>
+                            <td class="p-3 border text-red-600 font-medium">${phieu.ngayHenTra}</td>
+                            <td class="p-3 border"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusClass}">${statusText}</span></td>
+                        </tr>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+ 
+        // ================= ADMIN: QUẢN LÝ MƯỢN TRẢ TOÀN HỆ THỐNG =================
+        async function taiLichSuMuonTra() {
+            try {
+                const response = await fetch('/api/muontra'); const list = await response.json();
+                const tbody = document.getElementById('tableMuonTraBody'); tbody.innerHTML = '';
+ 
+                list.forEach(phieu => {
+                    let statusClass = ''; let statusText = ''; let nutHanhDong = '';
+                    const trangThaiAdmin = (phieu.trangThai || '').toUpperCase().trim();
+ 
+                    if (trangThaiAdmin === 'CHO_DUYET' || trangThaiAdmin === 'CHODUYET') {
+                        statusClass = 'bg-blue-100 text-blue-800'; statusText = 'Chờ Duyệt';
+                        nutHanhDong = `
+                            <div class="flex justify-center space-x-1">
+                                <button onclick="duyetChoMuonNhanh(${phieu.id})" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded shadow font-medium">Duyệt</button>
+                                <button onclick="tuChoiMuonNhanh(${phieu.id})" class="text-xs bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded shadow font-medium">Từ Chối</button>
+                            </div>`;
+                    } else if (trangThaiAdmin === 'DANG_MUON' || trangThaiAdmin === 'DANGMUON') {
+                        statusClass = 'bg-amber-100 text-amber-800'; statusText = 'Đang Mượn';
+                        nutHanhDong = `<button onclick="traSachNhanh(${phieu.id})" class="text-xs bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded shadow font-medium">Xác Nhận Trả</button>`;
+                    } else if (trangThaiAdmin === 'TU_CHOI' || trangThaiAdmin === 'TUCHOI') {
+                        statusClass = 'bg-red-100 text-red-700'; statusText = 'Bị Từ Chối';
+                        nutHanhDong = '<span class="text-red-500 text-xs font-medium">Đã từ chối</span>';
+                    } else {
+                        statusClass = 'bg-slate-100 text-slate-600'; statusText = 'Đã Trả';
+                        nutHanhDong = '<span class="text-slate-400 text-xs">Hoàn thành</span>';
+                    }
+ 
+                    tbody.innerHTML += `
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-3 border font-semibold">${phieu.id}</td>
+                            <td class="p-3 border">${phieu.username}</td>
+                            <td class="p-3 border">${phieu.tenSach} (ID: ${phieu.sachId})</td>
+                            <td class="p-3 border">${phieu.ngayMuon}</td>
+                            <td class="p-3 border text-red-600 font-medium">${phieu.ngayHenTra}</td>
+                            <td class="p-3 border text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusClass}">${statusText}</span></td>
+                            <td class="p-3 border text-center">${nutHanhDong}</td>
+                        </tr>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+ 
+        // ================= ADMIN: 3 HÀM PHÊ DUYỆT ĐÃ ĐỒNG BỘ BACK-END =================
+        async function duyetChoMuonNhanh(id) {
+            if (!confirm(`Xác nhận DUYỆT cho mượn đơn hàng số #${id}?`)) return;
+            try {
+                const response = await fetch(`/api/muontra/duyet/${id}`, { method: 'PUT' });
+                if (response.ok) { 
+                    const phieuDaDuyet = await response.json();
+                    alert("Đã duyệt đơn mượn thành công!"); 
+                    taiLichSuMuonTra(); 
+                    hienThiHoaDon(phieuDaDuyet);
+                } else { 
+                    const data = await response.json();
+                    alert("Lỗi khi duyệt: " + (data.message || "Yêu cầu không hợp lệ")); 
+                }
+            } catch (e) { alert("Lỗi kết nối hệ thống phê duyệt!"); }
+        }
+ 
+        async function tuChoiMuonNhanh(id) {
+            if (!confirm(`Xác nhận TỪ CHỐI đơn hàng số #${id}?`)) return;
+            try {
+                const response = await fetch(`/api/muontra/tuchoi/${id}`, { method: 'PUT' });
+                if (response.ok) { 
+                    alert("Đã từ chối đơn mượn!"); 
+                    taiLichSuMuonTra(); 
+                } else { 
+                    const data = await response.json();
+                    alert("Không thể thực hiện từ chối: " + (data.message || "Lỗi")); 
+                }
+            } catch (e) { alert("Lỗi kết nối!"); }
+        }
+ 
+        async function traSachNhanh(id) {
+            if (!confirm(`Xác nhận độc giả đã TRẢ SÁCH cho đơn #${id}?`)) return;
+            try {
+                const response = await fetch(`/api/muontra/tra/${id}`, { method: 'PUT' });
+                if (response.ok) { 
+                    alert("Xác nhận trả sách thành công! Sách đã được hoàn lại kho."); 
+                    taiLichSuMuonTra(); 
+                } else { 
+                    const data = await response.json();
+                    alert("Lỗi hệ thống khi hoàn trả: " + (data.message || "Lỗi")); 
+                }
+            } catch (e) { alert("Lỗi kết nối!"); }
+        }
+ 
+        // ================= HIỂN THỊ VÀ IN HÓA ĐƠN MƯỢN SÁCH =================
+        function hienThiHoaDon(phieu) {
+            document.getElementById('hdNgayIn').innerText = new Date().toLocaleString('vi-VN');
+            document.getElementById('hdMaPhieu').innerText = `#${phieu.id}`;
+            document.getElementById('hdDocGia').innerText = phieu.username;
+            document.getElementById('hdTenSach').innerText = phieu.tenSach;
+            document.getElementById('hdIdSach').innerText = phieu.sachId;
+            document.getElementById('hdNgayMuon').innerText = phieu.ngayMuon;
+            document.getElementById('hdHenTra').innerText = phieu.ngayHenTra;
+            
+            document.getElementById('modalHoaDon').style.display = 'flex';
+        }
+ 
+        function inHoaDonNhanh() {
+            const noiDungIn = document.getElementById('vungInHoaDon').innerHTML;
+            const cuaSoIn = window.open('', '_blank', 'width=600,height=600');
+            cuaSoIn.document.write(`
+                <html>
+                    <head>
+                        <title>In Hoa Don Muon Sach</title>
+                        <script src="https://cdn.tailwindcss.com"><\/script>
+                        <style>body { font-family: sans-serif; padding: 20px; }</style>
+                    </head>
+                    <body>
+                        <div class="max-w-xs mx-auto border-2 border-slate-400 p-4 rounded">${noiDungIn}</div>
+                        <script>window.onload = function() { window.print(); window.close(); }<\/script>
+                    </body>
+                </html>
+            `);
+            cuaSoIn.document.close();
+        }
+ 
+        // Tạo nhanh tại quầy
+        async function taoPhieuMuon() {
+            const username = document.getElementById('muonUsername').value.trim();
+            const sachId = document.getElementById('muonSachId').value.trim();
+            const ngayHenTra = document.getElementById('muonNgayHenTra').value;
+            if (!username || !sachId || !ngayHenTra) { alert("Vui lòng nhập đủ thông tin tạo phiếu mượn nhanh!"); return; }
+            try {
+                const response = await fetch('/api/muontra', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, sachId: parseInt(sachId), ngayHenTra })
+                });
+                if (response.ok) { 
+                    const phieuTaoMoi = await response.json();
+                    alert("Tạo phiếu mượn tại quầy thành công!"); 
+                    taiLichSuMuonTra(); 
+                    hienThiHoaDon(phieuTaoMoi); 
+                } else { 
+                    alert("Lỗi không tạo được phiếu!"); 
+                }
+            } catch (e) { console.error(e); }
+        }
+ 
+        // ================= ADMIN: QUẢN LÝ ĐỘC GIẢ =================
+        async function taiDanhSachDocGia() {
+            try {
+                const response = await fetch('/api/auth/users'); 
+                const users = await response.json();
+                const tbody = document.getElementById('tableUserBody');
+                tbody.innerHTML = '';
+                
+                if (users.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">Chưa có độc giả nào đăng ký.</td></tr>`;
+                    return;
+                }
+ 
+                users.forEach(u => {
+                    let nutXoa = '';
+                    if (u.username.toLowerCase() !== 'admin') {
+                        nutXoa = `<button onclick="xoaDocGiaNhanh(${u.id}, '${u.username}')" class="text-xs bg-red-50 text-red-600 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded border border-red-200 shadow-sm transition font-medium">Xóa Tài Khoản</button>`;
+                    } else {
+                        nutXoa = `<span class="text-slate-400 text-xs italic">Bảo vệ hệ thống</span>`;
+                    }
+ 
+                    tbody.innerHTML += `
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-3 border text-slate-600 font-semibold">${u.id}</td>
+                            <td class="p-3 border font-medium text-slate-800">${u.username}</td>
+                            <td class="p-3 border"><span class="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-100 rounded-full text-xs font-semibold">${u.role || 'USER'}</span></td>
+                            <td class="p-3 border text-center">${nutXoa}</td>
+                        </tr>`;
+                });
+            } catch (e) { console.error("Lỗi tải danh sách độc giả:", e); }
+        }
+ 
+        async function xoaDocGiaNhanh(id, username) {
+            if (!confirm(`Bạn có chắc chắn muốn XÓA vĩnh viễn tài khoản độc giả [ ${username} ] không?`)) return;
+            try {
+                const response = await fetch(`/api/auth/users/${id}`, { method: 'DELETE' });
+                if (response.ok || response.status === 204) { 
+                    alert(`Đã xóa tài khoản ${username} thành công!`);
+                    taiDanhSachDocGia(); 
+                } else {
+                    const data = await response.json();
+                    alert(data.message || "Không thể xóa người dùng này!");
+                }
+            } catch (e) { alert("Lỗi kết nối hệ thống xóa!"); }
+        }
+ 
+        function dangXuat() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+        //
+        async function taiThongKeDashboard() {
+    // Kiểm tra quyền Admin ở cả 2 nơi để chắc chắn không bị sót
+    const userSession = sessionStorage.getItem('user');
+    const userLocal = localStorage.getItem('user');
+    const user = JSON.parse(userSession || userLocal);
+    
+    // Nếu không tìm thấy user hoặc không phải ADMIN, ẩn khối thống kê đi
+    if (!user || user.role.toUpperCase() !== 'ADMIN') {
+        const khuVuc = document.getElementById('khuVucThongKe');
+        if (khuVuc) khuVuc.style.display = 'none';
+        return;
+    }
+
+    try {
+        console.log("Đang gọi API thống kê...");
+        const res = await fetch('/api/auth/thong-ke'); 
+        
+        if (res.ok) {
+            const data = await res.json();
+            console.log("Dữ liệu nhận về:", data);
+            
+            // Đổ dữ liệu vào giao diện
+            if (document.getElementById('txtTongSach')) {
+                document.getElementById('txtTongSach').innerText = data.tongSach !== undefined ? data.tongSach : 0;
+            }
+            if (document.getElementById('txtDangMuon')) {
+                document.getElementById('txtDangMuon').innerText = data.dangMuon !== undefined ? data.dangMuon : 0;
+            }
+            if (document.getElementById('txtTienPhat')) {
+                const soTien = data.tienPhat !== undefined ? data.tienPhat : 0;
+                document.getElementById('txtTienPhat').innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(soTien);
+            }
+        } else {
+            console.error("Lỗi kết nối API, mã:", res.status);
+        }
+    } catch (error) {
+        console.error("Lỗi mạng:", error);
+    }
+}
+
+// Gọi hàm chạy ngay khi load trang
+window.addEventListener("load", () => {
+    taiThongKeDashboard();
+});
+    </script>
+</body>
+</html>
